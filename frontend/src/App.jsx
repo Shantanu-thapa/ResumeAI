@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import "./App.css";
 
@@ -18,6 +17,7 @@ function App() {
     const [selectedResume, setSelectedResume] = useState(null);
     const [file, setFile] = useState(null);
     const [loading, setLoading] = useState(false);
+    const [analyzingId, setAnalyzingId] = useState(null);
     const [message, setMessage] = useState("");
 
     useEffect(() => {
@@ -46,9 +46,7 @@ function App() {
         try {
             const response = await fetch(API + endpoint, {
                 method: "POST",
-                headers: {
-                    "Content-Type": "application/json"
-                },
+                headers: { "Content-Type": "application/json" },
                 body: JSON.stringify(form)
             });
 
@@ -64,12 +62,7 @@ function App() {
             } else {
                 setMessage("Account created successfully. Please login.");
                 setIsLogin(true);
-
-                setForm({
-                    name: "",
-                    email: "",
-                    password: ""
-                });
+                setForm({ name: "", email: "", password: "" });
             }
         } catch (error) {
             setMessage(error.message);
@@ -78,16 +71,11 @@ function App() {
 
     // ================= RESUMES =================
 
-const fetchResumes = async () => {
+    const fetchResumes = async () => {
         try {
-            const response = await fetch(
-                `${API}/api/resumes/my-resumes`,
-                {
-                    headers: {
-                        Authorization: `Bearer ${token}`
-                    }
-                }
-            );
+            const response = await fetch(`${API}/api/resumes/my-resumes`, {
+                headers: { Authorization: `Bearer ${token}` }
+            });
 
             const data = await response.json();
 
@@ -115,16 +103,11 @@ const fetchResumes = async () => {
         formData.append("resume", file);
 
         try {
-            const response = await fetch(
-                `${API}/api/resumes/upload`,
-                {
-                    method: "POST",
-                    headers: {
-                        Authorization: `Bearer ${token}`
-                    },
-                    body: formData
-                }
-            );
+            const response = await fetch(`${API}/api/resumes/upload`, {
+                method: "POST",
+                headers: { Authorization: `Bearer ${token}` },
+                body: formData
+            });
 
             const data = await response.json();
 
@@ -135,7 +118,6 @@ const fetchResumes = async () => {
             setFile(null);
 
             const input = document.getElementById("resumeInput");
-
             if (input) {
                 input.value = "";
             }
@@ -154,18 +136,14 @@ const fetchResumes = async () => {
 
     const analyzeResume = async (id) => {
         setLoading(true);
+        setAnalyzingId(id);
         setMessage("");
 
         try {
-            const response = await fetch(
-                `${API}/api/ai/resumes/${id}/analyze`,
-                {
-                    method: "POST",
-                    headers: {
-                        Authorization: `Bearer ${token}`
-                    }
-                }
-            );
+            const response = await fetch(`${API}/api/ai/resumes/${id}/analyze`, {
+                method: "POST",
+                headers: { Authorization: `Bearer ${token}` }
+            });
 
             const data = await response.json();
 
@@ -173,15 +151,10 @@ const fetchResumes = async () => {
                 throw new Error(data.message || "Analysis failed");
             }
 
-            const resume = resumes.find(
-                (item) => item._id === id
-            );
+            const resume = resumes.find((item) => item._id === id);
 
             if (resume) {
-                setSelectedResume({
-                    ...resume,
-                    analysis: data.analysis
-                });
+                setSelectedResume({ ...resume, analysis: data.analysis });
             }
 
             await fetchResumes();
@@ -189,6 +162,7 @@ const fetchResumes = async () => {
             setMessage(error.message);
         } finally {
             setLoading(false);
+            setAnalyzingId(null);
         }
     };
 
@@ -209,106 +183,106 @@ const fetchResumes = async () => {
     if (!token) {
         return (
             <div className="auth-page">
-                <div className="auth-card">
+                <header className="auth-top">
+                    <Logo />
+                </header>
 
-                    <div className="logo">
-                        Resume<span>AI</span>
-                    </div>
+                <div className="auth-grid">
+                    <section className="auth-hero">
+                        <Cloud className="hero-cloud" />
 
-                    <div className="auth-heading">
-                        <h1>
-                            {isLogin
-                                ? "Welcome back"
-                                : "Create your account"}
-                        </h1>
-
+                        <h2>Your resume, scored and ready</h2>
                         <p>
-                            {isLogin
-                                ? "Analyze your resume and improve your chances."
-                                : "Build a stronger resume with AI-powered insights."}
+                            Upload once and get a clear score, honest feedback
+                            and the skills to work on next.
                         </p>
-                    </div>
 
-                    <form onSubmit={handleAuth}>
+                        <ul className="auth-points">
+                            <li><span>✓</span> Score across 7 resume categories</li>
+                            <li><span>✓</span> Missing skills and keyword gaps</li>
+                            <li><span>✓</span> Roles that match your profile</li>
+                        </ul>
+                    </section>
 
-                        {!isLogin && (
+                    <main className="auth-card">
+                        <div className="auth-heading">
+                            <h1>
+                                {isLogin ? "Welcome back" : "Create your account"}
+                            </h1>
+                            <p>
+                                {isLogin
+                                    ? "Log in to analyze your resume and improve your chances."
+                                    : "Build a stronger resume with AI-powered insights."}
+                            </p>
+                        </div>
+
+                        <form onSubmit={handleAuth}>
+                            {!isLogin && (
+                                <div className="form-group">
+                                    <label htmlFor="name">Full name</label>
+                                    <input
+                                        id="name"
+                                        type="text"
+                                        name="name"
+                                        placeholder="Enter your name"
+                                        value={form.name}
+                                        onChange={handleChange}
+                                        required
+                                    />
+                                </div>
+                            )}
+
                             <div className="form-group">
-                                <label>Full name</label>
-
+                                <label htmlFor="email">Email</label>
                                 <input
-                                    type="text"
-                                    name="name"
-                                    placeholder="Enter your name"
-                                    value={form.name}
+                                    id="email"
+                                    type="email"
+                                    name="email"
+                                    placeholder="you@example.com"
+                                    value={form.email}
                                     onChange={handleChange}
                                     required
                                 />
                             </div>
-                        )}
 
-                        <div className="form-group">
-                            <label>Email</label>
+                            <div className="form-group">
+                                <label htmlFor="password">Password</label>
+                                <input
+                                    id="password"
+                                    type="password"
+                                    name="password"
+                                    placeholder="Enter your password"
+                                    value={form.password}
+                                    onChange={handleChange}
+                                    required
+                                />
+                            </div>
 
-                            <input
-                                type="email"
-                                name="email"
-                                placeholder="Enter your email"
-                                value={form.email}
-                                onChange={handleChange}
-                                required
-                            />
+                            <button className="primary-btn" type="submit">
+                                {isLogin ? "Log in" : "Create account"}
+                            </button>
+                        </form>
+
+                        {message && <p className="message">{message}</p>}
+
+                        <div className="switch-auth">
+                            <span>
+                                {isLogin
+                                    ? "Don't have an account?"
+                                    : "Already have an account?"}
+                            </span>
+
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    setIsLogin(!isLogin);
+                                    setMessage("");
+                                }}
+                            >
+                                {isLogin ? "Sign up" : "Log in"}
+                            </button>
                         </div>
-
-                        <div className="form-group">
-                            <label>Password</label>
-
-                            <input
-                                type="password"
-                                name="password"
-                                placeholder="Enter your password"
-                                value={form.password}
-                                onChange={handleChange}
-                                required
-                            />
-                        </div>
-
-                        <button
-                            className="primary-btn"
-                            type="submit"
-                        >
-                            {isLogin
-                                ? "Login"
-                                : "Create account"}
-                        </button>
-
-                    </form>
-
-                    {message && (
-                        <p className="message">
-                            {message}
-                        </p>
-                    )}
-
-                    <div className="switch-auth">
-                        <span>
-                            {isLogin
-                                ? "Don't have an account?"
-                                : "Already have an account?"}
-                        </span>
-
-                        <button
-                            type="button"
-                            onClick={() => {
-                                setIsLogin(!isLogin);
-                                setMessage("");
-                            }}
-                        >
-                            {isLogin
-                                ? "Sign up"
-                                : "Login"}
-                        </button>
-                    </div>
-
+                    </main>
                 </div>
             </div>
         );
@@ -318,217 +292,140 @@ const fetchResumes = async () => {
 
     return (
         <div className="dashboard">
-
             <header className="navbar">
+                <Logo />
 
-                <div className="logo">
-                    Resume<span>AI</span>
-                </div>
-
-                <button
-                    className="logout-btn"
-                    onClick={logout}
-                >
-                    Logout
+                <button className="logout-btn" onClick={logout}>
+                    Log out
                 </button>
-
             </header>
 
             <main className="dashboard-main">
-
                 {/* HERO */}
 
                 <section className="dashboard-hero">
-
                     <div className="hero-content">
+                        <span className="pill">AI-powered resume review</span>
 
-                        <p className="eyebrow">
-                            AI-POWERED RESUME REVIEW
-                        </p>
-
-                        <h1>
-                            Resume Analyzer
-                        </h1>
+                        <h1>Know how your resume performs</h1>
 
                         <p className="hero-tagline">
-                            Understand how your resume performs
+                            Upload your resume and see where it is strong
                             and where it can be improved.
                         </p>
-
                     </div>
 
-                    {/* UPLOAD */}
-
                     <div className="upload-panel">
+                        <h3>Upload your resume</h3>
+                        <p className="upload-sub">PDF files only</p>
 
-                        <div className="upload-icon">
-                            ↑
-                        </div>
+                        <label
+                            htmlFor="resumeInput"
+                            className={`dropzone ${file ? "has-file" : ""}`}
+                        >
+                            <div className="upload-icon">↑</div>
 
-                        <div className="upload-content">
-
-                            <h3>
-                                Upload your resume
-                            </h3>
-
-                            <p>
-                                PDF files only
-                            </p>
+                            {file ? (
+                                <span className="selected-file">{file.name}</span>
+                            ) : (
+                                <>
+                                    <strong>Choose a PDF</strong>
+                                    <span>or drag it here</span>
+                                </>
+                            )}
 
                             <input
                                 id="resumeInput"
                                 type="file"
                                 accept=".pdf"
-                                onChange={(e) => {
-                                    setFile(
-                                        e.target.files[0] || null
-                                    );
-                                }}
+                                onChange={(e) =>
+                                    setFile(e.target.files[0] || null)
+                                }
                             />
+                        </label>
 
-                            {file && (
-                                <div className="selected-file">
-                                    {file.name}
-                                </div>
-                            )}
-
-                            <button
-                                className="primary-btn upload-btn"
-                                onClick={uploadResume}
-                                disabled={loading}
-                            >
-                                {loading
-                                    ? "Processing..."
-                                    : "Upload Resume"}
-                            </button>
-
-                        </div>
-
+                        <button
+                            className="primary-btn upload-btn"
+                            onClick={uploadResume}
+                            disabled={loading}
+                        >
+                            {loading && !analyzingId
+                                ? "Processing..."
+                                : "Upload resume"}
+                        </button>
                     </div>
-
                 </section>
 
                 {/* MESSAGE */}
 
                 {message && (
-                    <div className="message dashboard-message">
-                        {message}
-                    </div>
+                    <div className="message dashboard-message">{message}</div>
                 )}
 
                 {/* MY RESUMES */}
 
                 <section className="resume-section">
-
                     <div className="section-header">
-
                         <div>
-
-                            <h2>
-                                My Resumes
-                            </h2>
-
+                            <h2>My resumes</h2>
                             <p className="section-tagline">
                                 Your uploaded resumes and analysis history.
                             </p>
-
                         </div>
 
-                        <span className="resume-count">
-                            {resumes.length}
-                        </span>
-
+                        <span className="resume-count">{resumes.length}</span>
                     </div>
 
                     {resumes.length === 0 ? (
-
                         <div className="empty-state">
-
-                            <div className="empty-icon">
-                                +
-                            </div>
-
-                            <h3>
-                                No resumes yet
-                            </h3>
-
-                            <p>
-                                Upload your first resume to start your analysis.
-                            </p>
-
+                            <div className="empty-icon">+</div>
+                            <h3>No resumes yet</h3>
+                            <p>Upload your first resume to start your analysis.</p>
                         </div>
-
                     ) : (
-
                         <div className="resume-list">
-
                             {resumes.map((resume) => (
-
-                                <div
-                                    className="resume-card"
-                                    key={resume._id}
-                                >
-
+                                <div className="resume-card" key={resume._id}>
                                     <div className="resume-info">
+                                        <div className="file-icon">PDF</div>
 
-                                        <div className="file-icon">
-                                            PDF
-                                        </div>
-
-                                        <div>
-
-                                            <h3>
-                                                {resume.fileName}
-                                            </h3>
-
+                                        <div className="resume-text">
+                                            <h3>{resume.fileName}</h3>
                                             <p>
                                                 Uploaded{" "}
                                                 {new Date(
                                                     resume.createdAt
                                                 ).toLocaleDateString()}
                                             </p>
-
                                         </div>
-
                                     </div>
 
                                     <div className="resume-action">
-
-                                        {resume.analysis?.score !==
-                                            undefined && (
-                                            <div className="mini-score">
+                                        {resume.analysis?.score !== undefined && (
+                                            <div
+                                                className={`mini-score ${scoreTone(
+                                                    resume.analysis.score
+                                                )}`}
+                                            >
                                                 {resume.analysis.score}
-
-                                                <span>
-                                                    /100
-                                                </span>
+                                                <span>/100</span>
                                             </div>
                                         )}
 
                                         <button
                                             className="analyze-btn"
-                                            onClick={() =>
-                                                analyzeResume(
-                                                    resume._id
-                                                )
-                                            }
+                                            onClick={() => analyzeResume(resume._id)}
                                             disabled={loading}
                                         >
-                                            {loading
+                                            {analyzingId === resume._id
                                                 ? "Analyzing..."
                                                 : "Analyze"}
                                         </button>
-
                                     </div>
-
                                 </div>
-
                             ))}
-
                         </div>
-
                     )}
-
                 </section>
 
                 {/* ANALYSIS */}
@@ -539,18 +436,59 @@ const fetchResumes = async () => {
                         fileName={selectedResume.fileName}
                     />
                 )}
-
             </main>
-
         </div>
     );
 }
 
+// ================= HELPERS =================
+
+function scoreTone(score) {
+    if (score >= 75) return "good";
+    if (score >= 50) return "ok";
+    return "low";
+}
+
+function Cloud({ className }) {
+    return (
+        <svg className={className} viewBox="0 0 320 210" aria-hidden="true">
+            <defs>
+                <radialGradient id="cloudBody" cx="38%" cy="28%" r="80%">
+                    <stop offset="0%" stopColor="#ffffff" />
+                    <stop offset="45%" stopColor="#dff2ff" />
+                    <stop offset="80%" stopColor="#b5dcf7" />
+                    <stop offset="100%" stopColor="#c9c4f2" />
+                </radialGradient>
+                <linearGradient id="cloudEdge" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stopColor="#ffffff" />
+                    <stop offset="100%" stopColor="#8fc4ec" />
+                </linearGradient>
+            </defs>
+            <path
+                d="M82 176 C42 176 20 150 30 122 C38 102 58 96 78 100 C82 66 110 44 142 50 C160 20 208 18 230 48 C266 42 296 68 290 102 C312 112 314 146 294 162 C286 172 272 176 258 176 Z"
+                fill="url(#cloudBody)"
+                stroke="url(#cloudEdge)"
+                strokeWidth="5"
+                strokeLinejoin="round"
+            />
+            <ellipse cx="120" cy="82" rx="46" ry="20" fill="#ffffff" opacity="0.7" />
+            <ellipse cx="226" cy="116" rx="38" ry="14" fill="#f3d9f4" opacity="0.5" />
+        </svg>
+    );
+}
+
+function Logo({ light }) {
+    return (
+        <div className={`logo ${light ? "logo-light" : ""}`}>
+            <span className="logo-mark">R</span>
+            Resume<span className="logo-ai">AI</span>
+        </div>
+    );
+}
 
 // ================= ANALYSIS COMPONENT =================
 
 function Analysis({ analysis, fileName }) {
-
     const labels = {
         formatting: "Formatting",
         skills: "Skills",
@@ -561,178 +499,117 @@ function Analysis({ analysis, fileName }) {
         clarity: "Clarity"
     };
 
+    const R = 52;
+    const C = 2 * Math.PI * R;
+    const pct = Math.max(0, Math.min(100, Number(analysis.score) || 0));
+
     return (
         <section className="analysis-section">
-
-            {/* ANALYSIS HEADER */}
-
             <div className="analysis-header">
-
                 <div>
-
-                    <p className="eyebrow">
-                        AI ANALYSIS
-                    </p>
-
-                    <h2>
-                        Resume Analysis
-                    </h2>
-
-                    <p className="analysis-file">
-                        {fileName}
-                    </p>
-
+                    <span className="pill">AI analysis</span>
+                    <h2>Resume analysis</h2>
+                    <p className="analysis-file">{fileName}</p>
                 </div>
 
                 <div className="score-card">
+                    <div className="ring">
+                        <svg viewBox="0 0 120 120" aria-hidden="true">
+                            <defs>
+                                <linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1">
+                                    <stop offset="0%" stopColor="#4cc3ee" />
+                                    <stop offset="100%" stopColor="#0a3a78" />
+                                </linearGradient>
+                            </defs>
+                            <circle cx="60" cy="60" r={R} className="ring-track" />
+                            <circle
+                                cx="60"
+                                cy="60"
+                                r={R}
+                                className="ring-fill"
+                                strokeDasharray={C}
+                                strokeDashoffset={C * (1 - pct / 100)}
+                            />
+                        </svg>
 
-                    <span>
-                        Overall Score
-                    </span>
+                        <div className="ring-text">
+                            <strong>{analysis.score}</strong>
+                            <small>/100</small>
+                        </div>
+                    </div>
 
-                    <strong>
-                        {analysis.score}
-                    </strong>
-
-                    <small>
-                        /100
-                    </small>
-
+                    <span className="score-caption">Overall score</span>
                 </div>
-
             </div>
 
             {/* SCORE BREAKDOWN */}
 
             <div className="breakdown-card">
-
-                <h3>
-                    Score Breakdown
-                </h3>
-
+                <h3>Score breakdown</h3>
                 <p className="section-tagline">
                     A category-by-category view of your resume.
                 </p>
 
                 <div className="score-list">
-
-                    {Object.entries(
-                        analysis.breakdown || {}
-                    ).map(([key, value]) => (
-
-                        <div
-                            className="score-row"
-                            key={key}
-                        >
-
+                    {Object.entries(analysis.breakdown || {}).map(([key, value]) => (
+                        <div className="score-row" key={key}>
                             <div className="score-label">
-
-                                <span>
-                                    {labels[key] || key}
-                                </span>
-
-                                <strong>
-                                    {value}
-                                </strong>
-
+                                <span>{labels[key] || key}</span>
+                                <strong>{value}</strong>
                             </div>
 
                             <div className="score-bar">
-
-                                <div
-                                    style={{
-                                        width: `${value * 5}%`
-                                    }}
-                                />
-
+                                <div style={{ width: `${value * 5}%` }} />
                             </div>
-
                         </div>
-
                     ))}
-
                 </div>
-
             </div>
 
             {/* AI INSIGHTS */}
 
             <div className="analysis-grid">
-
-                <Info
-                    title="Summary"
-                    items={[
-                        analysis.summary
-                    ]}
-                    large
-                />
-
-                <Info
-                    title="Skills"
-                    items={analysis.skills || []}
-                />
-
-                <Info
-                    title="Missing Skills"
-                    items={analysis.missingSkills || []}
-                />
-
-                <Info
-                    title="Strengths"
-                    items={analysis.strengths || []}
-                />
-
-                <Info
-                    title="Weaknesses"
-                    items={analysis.weaknesses || []}
-                />
-
-                <Info
-                    title="Suggestions"
-                    items={analysis.suggestions || []}
-                    large
-                />
-
-                <Info
-                    title="Recommended Roles"
-                    items={analysis.recommendedRoles || []}
-                />
-
+                <Info title="Summary" items={[analysis.summary]} large />
+                <Info title="Skills" items={analysis.skills || []} chips />
+                <Info title="Missing skills" items={analysis.missingSkills || []} chips tone="warn" />
+                <Info title="Strengths" items={analysis.strengths || []} tone="good" />
+                <Info title="Weaknesses" items={analysis.weaknesses || []} tone="warn" />
+                <Info title="Suggestions" items={analysis.suggestions || []} large />
+                <Info title="Recommended roles" items={analysis.recommendedRoles || []} chips large />
             </div>
-
         </section>
     );
 }
 
-
 // ================= INFO CARD =================
 
-function Info({ title, items, large }) {
-
+function Info({ title, items, large, chips, tone }) {
     return (
         <div
-            className={`info-card ${
-                large ? "info-large" : ""
+            className={`info-card ${large ? "info-large" : ""} ${
+                tone ? `tone-${tone}` : ""
             }`}
         >
-
             <h3>
+                {tone && <i className="tone-dot" />}
                 {title}
             </h3>
 
-            <div className="info-content">
-
-                {items.map((item, index) => (
-                    <p key={index}>
-                        {item}
-                    </p>
-                ))}
-
-            </div>
-
+            {chips ? (
+                <div className="chip-list">
+                    {items.map((item, index) => (
+                        <span className="chip" key={index}>{item}</span>
+                    ))}
+                </div>
+            ) : (
+                <div className="info-content">
+                    {items.map((item, index) => (
+                        <p key={index}>{item}</p>
+                    ))}
+                </div>
+            )}
         </div>
     );
 }
 
 export default App;
-
