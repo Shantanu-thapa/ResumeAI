@@ -18,7 +18,7 @@ app.use(express.json());
 const router = require ("./routes/routes")
 const resumeRoutes = require("./routes/resumeRoutes")
 app.use("/api/v1/auth", router);
-app.use("/api/resumes", resumeRoutes);
+app.use("/api/v1/resumes", resumeRoutes);
 
 const PORT = process.env.PORT || 5000;
 
@@ -35,4 +35,4 @@ app.get('/',(req,res) => {
 
 const aiRoutes = require("./routes/aiRoutes")
 
-app.use("/api/ai", aiRoutes);
+app.use("/api/v1/ai", aiRoutes);
