@@ -1011,3 +1011,599 @@ h2 {
         transition: none !important;
     }
 }
+
+/* =========================================================
+   RESPONSIVE LAYOUT OVERRIDES
+   Keeps the existing ResumeAI visual design while improving
+   behavior on laptops, tablets, phones and narrow screens.
+========================================================= */
+
+/* Prevent layout overflow and make media scale naturally */
+html {
+    width: 100%;
+    min-width: 320px;
+    scroll-behavior: smooth;
+}
+
+body,
+#root {
+    width: 100%;
+    min-width: 320px;
+    min-height: 100%;
+    overflow-x: hidden;
+}
+
+img,
+svg {
+    max-width: 100%;
+}
+
+button,
+input {
+    max-width: 100%;
+}
+
+button {
+    min-height: 42px;
+    touch-action: manipulation;
+}
+
+.auth-page,
+.dashboard,
+.dashboard-main,
+.auth-grid,
+.auth-card,
+.dashboard-hero,
+.upload-panel,
+.resume-section,
+.analysis-section,
+.breakdown-card,
+.info-card {
+    min-width: 0;
+}
+
+.auth-page {
+    padding-left: clamp(16px, 5vw, 6%);
+    padding-right: clamp(16px, 5vw, 6%);
+}
+
+.auth-grid {
+    grid-template-columns: minmax(0, 1.1fr) minmax(320px, 440px);
+    gap: clamp(28px, 5vw, 64px);
+}
+
+.auth-card {
+    min-width: 0;
+}
+
+.auth-heading h1,
+.auth-hero h2,
+.hero-content h1,
+.section-header h2,
+.analysis-header h2 {
+    overflow-wrap: anywhere;
+}
+
+.dashboard-main {
+    width: min(88%, 1180px);
+}
+
+.dashboard-hero {
+    grid-template-columns: minmax(0, 1fr) minmax(300px, 400px);
+}
+
+.hero-content,
+.upload-panel,
+.resume-info,
+.resume-text,
+.resume-action {
+    min-width: 0;
+}
+
+.resume-info h3,
+.analysis-file,
+.selected-file,
+.info-content p,
+.chip {
+    overflow-wrap: anywhere;
+}
+
+.dropzone {
+    width: 100%;
+}
+
+.score-list,
+.analysis-grid {
+    min-width: 0;
+}
+
+.score-row,
+.info-card {
+    min-width: 0;
+}
+
+/* Medium laptops and tablets */
+@media (max-width: 1100px) {
+    .auth-page {
+        padding-left: 4%;
+        padding-right: 4%;
+    }
+
+    .auth-grid {
+        grid-template-columns: minmax(0, 1fr) minmax(300px, 420px);
+        gap: 32px;
+    }
+
+    .auth-hero h2 {
+        font-size: clamp(38px, 4.5vw, 50px);
+    }
+
+    .dashboard-main {
+        width: min(92%, 1000px);
+    }
+
+    .dashboard-hero {
+        grid-template-columns: minmax(0, 1fr) minmax(280px, 360px);
+        gap: 28px;
+        padding: clamp(26px, 4vw, 40px);
+    }
+
+    .hero-content h1 {
+        font-size: clamp(38px, 4.5vw, 48px);
+    }
+}
+
+/* Tablets and smaller screens */
+@media (max-width: 960px) {
+    .auth-page {
+        min-height: 100svh;
+        padding-bottom: 36px;
+    }
+
+    .auth-top {
+        height: 72px;
+        flex-shrink: 0;
+    }
+
+    .auth-grid {
+        grid-template-columns: minmax(0, 1fr);
+        justify-items: center;
+        gap: 28px;
+        max-width: 560px;
+        padding: 18px 0 28px;
+    }
+
+    .auth-hero {
+        width: 100%;
+    }
+
+    .hero-cloud {
+        width: min(220px, 55%);
+    }
+
+    .auth-hero h2 {
+        max-width: 520px;
+        font-size: clamp(36px, 6vw, 46px);
+    }
+
+    .auth-hero p {
+        max-width: 500px;
+        font-size: 16px;
+    }
+
+    .auth-points {
+        margin-top: 20px;
+    }
+
+    .auth-card {
+        width: 100%;
+        max-width: 480px;
+    }
+
+    .dashboard-main {
+        width: min(92%, 760px);
+        padding-top: 30px;
+    }
+
+    .dashboard-hero {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 26px;
+        margin-bottom: 42px;
+    }
+
+    .upload-panel {
+        width: 100%;
+        max-width: none;
+    }
+
+    .analysis-header {
+        align-items: flex-start;
+    }
+
+    .score-card {
+        flex-shrink: 0;
+    }
+}
+
+/* Phones */
+@media (max-width: 700px) {
+    .logo {
+        gap: 8px;
+        font-size: 22px;
+    }
+
+    .logo-mark {
+        width: 32px;
+        height: 32px;
+    }
+
+    .navbar {
+        height: 64px;
+        padding: 0 5%;
+    }
+
+    .logout-btn {
+        min-height: 40px;
+        padding: 8px 16px;
+    }
+
+    .dashboard-main {
+        width: min(92%, 560px);
+        padding: 24px 0 56px;
+    }
+
+    .dashboard-hero {
+        gap: 24px;
+        padding: clamp(20px, 5vw, 28px);
+        margin-bottom: 38px;
+        border-radius: 24px;
+    }
+
+    .hero-content h1 {
+        font-size: clamp(34px, 8vw, 42px);
+        line-height: 1.08;
+    }
+
+    .hero-tagline {
+        margin-top: 12px;
+        font-size: 15px;
+        line-height: 1.6;
+    }
+
+    .pill {
+        font-size: 12px;
+        margin-bottom: 12px;
+    }
+
+    .upload-panel {
+        padding: 20px;
+        border-radius: 20px;
+    }
+
+    .dropzone {
+        min-height: 150px;
+        justify-content: center;
+        padding: 22px 14px;
+    }
+
+    .section-header {
+        gap: 14px;
+        margin-bottom: 18px;
+    }
+
+    .section-header h2,
+    .analysis-header h2 {
+        font-size: clamp(28px, 7vw, 34px);
+    }
+
+    .section-tagline {
+        font-size: 14px;
+    }
+
+    .resume-card {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 16px;
+        padding: 16px;
+    }
+
+    .resume-info {
+        width: 100%;
+    }
+
+    .resume-info h3 {
+        max-width: 100%;
+        white-space: normal;
+        overflow-wrap: anywhere;
+        line-height: 1.4;
+    }
+
+    .resume-action {
+        width: 100%;
+        justify-content: space-between;
+    }
+
+    .analyze-btn {
+        min-height: 42px;
+        min-width: 112px;
+    }
+
+    .analysis-section {
+        padding-top: 34px;
+    }
+
+    .analysis-header {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 20px;
+    }
+
+    .score-card {
+        align-self: flex-start;
+        min-width: 150px;
+        padding: 14px 22px;
+    }
+
+    .ring {
+        width: 116px;
+        height: 116px;
+    }
+
+    .ring-text {
+        padding-top: 34px;
+    }
+
+    .ring-text strong {
+        font-size: 38px;
+    }
+
+    .score-list,
+    .analysis-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .info-large {
+        grid-column: auto;
+    }
+
+    .breakdown-card,
+    .info-card {
+        padding: 20px;
+    }
+
+    .dashboard-message {
+        margin-top: -16px;
+        margin-bottom: 24px;
+    }
+}
+
+/* Small phones */
+@media (max-width: 480px) {
+    .auth-page {
+        padding-left: 16px;
+        padding-right: 16px;
+    }
+
+    .auth-top {
+        height: 64px;
+    }
+
+    .auth-grid {
+        gap: 22px;
+        padding-top: 12px;
+    }
+
+    .auth-hero h2 {
+        font-size: clamp(32px, 9vw, 38px);
+    }
+
+    .auth-hero p {
+        font-size: 14px;
+        line-height: 1.55;
+    }
+
+    .hero-cloud {
+        width: 150px;
+    }
+
+    .auth-points {
+        display: none;
+    }
+
+    .auth-card {
+        padding: 26px 20px;
+        border-radius: 22px;
+    }
+
+    .auth-heading {
+        margin-bottom: 22px;
+    }
+
+    .auth-heading h1 {
+        font-size: 31px;
+    }
+
+    .auth-heading p {
+        font-size: 14px;
+    }
+
+    .form-group {
+        margin-bottom: 16px;
+    }
+
+    .form-group input {
+        height: 46px;
+        font-size: 16px; /* Avoids unwanted zoom on iOS */
+    }
+
+    .primary-btn {
+        min-height: 48px;
+        padding: 13px 16px;
+    }
+
+    .switch-auth {
+        font-size: 13px;
+        line-height: 1.6;
+    }
+
+    .navbar {
+        padding: 0 16px;
+    }
+
+    .dashboard-main {
+        width: calc(100% - 32px);
+        padding-top: 20px;
+    }
+
+    .dashboard-hero {
+        padding: 18px;
+        border-radius: 20px;
+    }
+
+    .hero-content h1 {
+        font-size: 34px;
+    }
+
+    .upload-panel {
+        padding: 17px;
+    }
+
+    .resume-count {
+        min-width: 34px;
+        height: 34px;
+        flex-shrink: 0;
+    }
+
+    .resume-action {
+        gap: 10px;
+    }
+
+    .mini-score {
+        padding: 6px 10px;
+    }
+
+    .analyze-btn {
+        min-width: 100px;
+        padding: 9px 14px;
+    }
+
+    .breakdown-card,
+    .info-card {
+        padding: 17px;
+    }
+
+    .score-list {
+        gap: 17px;
+        margin-top: 20px;
+    }
+
+    .score-label {
+        gap: 12px;
+        font-size: 13px;
+    }
+
+    .info-card h3 {
+        font-size: 16px;
+    }
+
+    .info-content p {
+        font-size: 13px;
+        line-height: 1.65;
+    }
+
+    .chip {
+        max-width: 100%;
+        padding: 7px 11px;
+        font-size: 12px;
+        white-space: normal;
+    }
+
+    .empty-state {
+        padding: 40px 18px;
+    }
+}
+
+/* Very narrow devices */
+@media (max-width: 360px) {
+    .logo {
+        font-size: 20px;
+    }
+
+    .logout-btn {
+        padding: 7px 12px;
+        font-size: 12px;
+    }
+
+    .auth-card {
+        padding: 22px 16px;
+    }
+
+    .hero-content h1 {
+        font-size: 31px;
+    }
+
+    .resume-info {
+        gap: 10px;
+    }
+
+    .file-icon {
+        width: 38px;
+        height: 38px;
+    }
+
+    .resume-action {
+        align-items: stretch;
+    }
+
+    .analyze-btn {
+        min-width: 92px;
+    }
+}
+
+/* Landscape phones: keep the form usable without oversized hero spacing */
+@media (max-height: 520px) and (orientation: landscape) {
+    .auth-page {
+        min-height: 100svh;
+    }
+
+    .auth-top {
+        height: 56px;
+    }
+
+    .auth-grid {
+        padding-top: 8px;
+        gap: 16px;
+    }
+
+    .hero-cloud {
+        width: 110px;
+        margin-bottom: 0;
+    }
+
+    .auth-hero h2 {
+        font-size: 30px;
+    }
+
+    .auth-points {
+        display: none;
+    }
+
+    .auth-card {
+        padding: 22px;
+    }
+}
+
+/* Respect reduced-motion preferences */
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}
