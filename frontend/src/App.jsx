@@ -1,7 +1,32 @@
+
 import { useEffect, useState } from "react";
 import "./App.css";
 
-const API = import.meta.env.VITE_API_URL;
+
+const API = import.meta.env.VITE_API_URL ;
+
+// Safely handle JSON and HTML error responses
+async function apiRequest(url, options = {}) {
+    const response = await fetch(url, options);
+    const contentType = response.headers.get("content-type") || "";
+
+    let data;
+
+    if (contentType.includes("application/json")) {
+        data = await response.json();
+    } else {
+        const text = await response.text();
+        throw new Error(
+            `Server returned a non-JSON response (${response.status}). Check API URL: ${url}`
+        );
+    }
+
+    if (!response.ok) {
+        throw new Error(data.message || `Request failed (${response.status})`);
+    }
+
+    return data;
+}
 
 function App() {
     const [token, setToken] = useState(localStorage.getItem("token"));
@@ -44,19 +69,19 @@ function App() {
             : "/api/v1/auth/signup";
 
         try {
-            const response = await fetch(API + endpoint, {
+            const data = await apiRequest(`${API}${endpoint}`, {
                 method: "POST",
-                headers: { "Content-Type": "application/json" },
+                headers: {
+                    "Content-Type": "application/json"
+                },
                 body: JSON.stringify(form)
             });
 
-            const data = await response.json();
-
-            if (!response.ok) {
-                throw new Error(data.message || "Something went wrong");
-            }
-
             if (isLogin) {
+                if (!data.token) {
+                    throw new Error("Login response did not contain a token.");
+                }
+
                 localStorage.setItem("token", data.token);
                 setToken(data.token);
             } else {
@@ -73,19 +98,18 @@ function App() {
 
     const fetchResumes = async () => {
         try {
-            const response = await fetch(`${API}/api/resumes/my-resumes`, {
-                headers: { Authorization: `Bearer ${token}` }
-            });
-
-            const data = await response.json();
-
-            if (!response.ok) {
-                throw new Error(data.message || "Failed to fetch resumes");
-            }
+            const data = await apiRequest(
+                `${API}/api/v1/resumes/my-resumes`,
+                {
+                    headers: {
+                        Authorization: `Bearer ${token}`
+                    }
+                }
+            );
 
             setResumes(data.resumes || []);
         } catch (error) {
-            console.error(error);
+            console.error("Fetch resumes error:", error);
             setMessage(error.message);
         }
     };
@@ -103,29 +127,23 @@ function App() {
         formData.append("resume", file);
 
         try {
-            const response = await fetch(`${API}/api/resumes/upload`, {
+            await apiRequest(`${API}/api/v1/resumes/upload`, {
                 method: "POST",
-                headers: { Authorization: `Bearer ${token}` },
+                headers: {
+                    Authorization: `Bearer ${token}`
+                },
                 body: formData
             });
-
-            const data = await response.json();
-
-            if (!response.ok) {
-                throw new Error(data.message || "Upload failed");
-            }
 
             setFile(null);
 
             const input = document.getElementById("resumeInput");
-            if (input) {
-                input.value = "";
-            }
+            if (input) input.value = "";
 
             setMessage("Resume uploaded successfully.");
-
             await fetchResumes();
         } catch (error) {
+            console.error("Upload error:", error);
             setMessage(error.message);
         } finally {
             setLoading(false);
@@ -140,25 +158,29 @@ function App() {
         setMessage("");
 
         try {
-            const response = await fetch(`${API}/api/ai/resumes/${id}/analyze`, {
-                method: "POST",
-                headers: { Authorization: `Bearer ${token}` }
-            });
-
-            const data = await response.json();
-
-            if (!response.ok) {
-                throw new Error(data.message || "Analysis failed");
-            }
+            const data = await apiRequest(
+                `${API}/api/v1/ai/resumes/${id}/analyze`,
+                {
+                    method: "POST",
+                    headers: {
+                        Authorization: `Bearer ${token}`
+                    }
+                }
+            );
 
             const resume = resumes.find((item) => item._id === id);
 
             if (resume) {
-                setSelectedResume({ ...resume, analysis: data.analysis });
+                setSelectedResume({
+                    ...resume,
+                    analysis: data.analysis
+                });
             }
 
+            setMessage("Resume analyzed successfully.");
             await fetchResumes();
         } catch (error) {
+            console.error("Analysis error:", error);
             setMessage(error.message);
         } finally {
             setLoading(false);
@@ -301,8 +323,6 @@ function App() {
             </header>
 
             <main className="dashboard-main">
-                {/* HERO */}
-
                 <section className="dashboard-hero">
                     <div className="hero-content">
                         <span className="pill">AI-powered resume review</span>
@@ -337,7 +357,7 @@ function App() {
                             <input
                                 id="resumeInput"
                                 type="file"
-                                accept=".pdf"
+                                accept=".pdf,application/pdf"
                                 onChange={(e) =>
                                     setFile(e.target.files[0] || null)
                                 }
@@ -356,13 +376,11 @@ function App() {
                     </div>
                 </section>
 
-                {/* MESSAGE */}
-
                 {message && (
-                    <div className="message dashboard-message">{message}</div>
+                    <div className="message dashboard-message">
+                        {message}
+                    </div>
                 )}
-
-                {/* MY RESUMES */}
 
                 <section className="resume-section">
                     <div className="section-header">
@@ -380,7 +398,9 @@ function App() {
                         <div className="empty-state">
                             <div className="empty-icon">+</div>
                             <h3>No resumes yet</h3>
-                            <p>Upload your first resume to start your analysis.</p>
+                            <p>
+                                Upload your first resume to start your analysis.
+                            </p>
                         </div>
                     ) : (
                         <div className="resume-list">
@@ -428,8 +448,6 @@ function App() {
                     )}
                 </section>
 
-                {/* ANALYSIS */}
-
                 {selectedResume?.analysis && (
                     <Analysis
                         analysis={selectedResume.analysis}
@@ -464,6 +482,7 @@ function Cloud({ className }) {
                     <stop offset="100%" stopColor="#8fc4ec" />
                 </linearGradient>
             </defs>
+
             <path
                 d="M82 176 C42 176 20 150 30 122 C38 102 58 96 78 100 C82 66 110 44 142 50 C160 20 208 18 230 48 C266 42 296 68 290 102 C312 112 314 146 294 162 C286 172 272 176 258 176 Z"
                 fill="url(#cloudBody)"
@@ -471,6 +490,7 @@ function Cloud({ className }) {
                 strokeWidth="5"
                 strokeLinejoin="round"
             />
+
             <ellipse cx="120" cy="82" rx="46" ry="20" fill="#ffffff" opacity="0.7" />
             <ellipse cx="226" cy="116" rx="38" ry="14" fill="#f3d9f4" opacity="0.5" />
         </svg>
@@ -521,7 +541,9 @@ function Analysis({ analysis, fileName }) {
                                     <stop offset="100%" stopColor="#0a3a78" />
                                 </linearGradient>
                             </defs>
+
                             <circle cx="60" cy="60" r={R} className="ring-track" />
+
                             <circle
                                 cx="60"
                                 cy="60"
@@ -542,8 +564,6 @@ function Analysis({ analysis, fileName }) {
                 </div>
             </div>
 
-            {/* SCORE BREAKDOWN */}
-
             <div className="breakdown-card">
                 <h3>Score breakdown</h3>
                 <p className="section-tagline">
@@ -559,17 +579,19 @@ function Analysis({ analysis, fileName }) {
                             </div>
 
                             <div className="score-bar">
-                                <div style={{ width: `${value * 5}%` }} />
+                                <div
+                                    style={{
+                                        width: `${Math.max(0, Math.min(100, Number(value) || 0))}%`
+                                    }}
+                                />
                             </div>
                         </div>
                     ))}
                 </div>
             </div>
 
-            {/* AI INSIGHTS */}
-
             <div className="analysis-grid">
-                <Info title="Summary" items={[analysis.summary]} large />
+                <Info title="Summary" items={[analysis.summary || "No summary available."]} large />
                 <Info title="Skills" items={analysis.skills || []} chips />
                 <Info title="Missing skills" items={analysis.missingSkills || []} chips tone="warn" />
                 <Info title="Strengths" items={analysis.strengths || []} tone="good" />
@@ -583,7 +605,7 @@ function Analysis({ analysis, fileName }) {
 
 // ================= INFO CARD =================
 
-function Info({ title, items, large, chips, tone }) {
+function Info({ title, items = [], large, chips, tone }) {
     return (
         <div
             className={`info-card ${large ? "info-large" : ""} ${
